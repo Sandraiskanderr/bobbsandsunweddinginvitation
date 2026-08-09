@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Abanoub & Sandra | Wedding</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #f8f5f0
+    }
+
+    body {
+      margin: 0;
+      color: #4d4038;
+      background: #f8f5f0;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden
+    }
+
+    #weddingMusic {
+      display: none
+    }
+
+    #openingScreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .95), transparent 42%), #f8f5f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity .45s ease, visibility .45s ease
+    }
+
+    #openingScreen.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none
+    }
+
+    .opening-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-10px)
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 270px;
+      height: 190px;
+      perspective: 1000px;
+      filter: drop-shadow(0 18px 25px rgba(77, 64, 56, .12))
+    }
+
+    .envelope {
+      position: relative;
+      width: 270px;
+      height: 175px;
+      background: #fffdf9;
+      border: 1px solid #cdbfb2;
+      overflow: visible;
+      transform-style: preserve-3d;
+      transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s ease
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: calc(100% + 2px);
+      height: 105px;
+      background: linear-gradient(145deg, #fffefa 0%, #fdf9f3 55%, #f7f0e8 100%);
+      border-top: 1px solid #cdbfb2;
+      border-left: 1px solid #cdbfb2;
+      border-right: 1px solid #cdbfb2;
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      z-index: 5;
+      transform-origin: top center;
+      transition: transform .5s cubic-bezier(.2, .75, .2, 1), opacity .35s ease
+    }
+
+    .envelope-flap::before,
+    .envelope-flap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 1px;
+      height: 115px;
+      background: linear-gradient(to bottom, rgba(182, 165, 150, .7), rgba(182, 165, 150, 0));
+      z-index: 6
+    }
+
+    .envelope-flap::before {
+      left: 0;
+      transform-origin: top left;
+      transform: rotate(31deg)
+    }
+
+    .envelope-flap::after {
+      right: 0;
+      transform-origin: top right;
+      transform: rotate(-31deg)
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      background: transparent
+    }
+
+    .envelope::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      background: transparent
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 48px;
+      transform: translateX(-50%);
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #f7ddd0 0%, #efc9b9 30%, #dfb09f 65%, #cf9b8a 100%);
+      border: 2px solid rgba(255, 255, 255, .55);
+      box-shadow: 0 7px 15px rgba(126, 91, 76, .20), inset 0 2px 4px rgba(255, 255, 255, .55), inset 0 -4px 7px rgba(151, 100, 82, .16);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform .4s ease, opacity .25s ease
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .35);
+      box-shadow: inset 1px 1px 3px rgba(255, 255, 255, .35), inset -2px -2px 4px rgba(139, 88, 72, .10);
+      pointer-events: none
+    }
+
+    .wax-seal img {
+      position: relative;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: brightness(.65) contrast(1.15)
+    }
+
+    #openingScreen.opening .envelope-flap {
+      transform: rotateX(-150deg);
+      opacity: .95
+    }
+
+    #openingScreen.opening .wax-seal {
+      transform: translateX(-50%) translateY(8px) scale(.85);
+      opacity: 0
+    }
+
+    #openingScreen.opening .envelope {
+      transform: translateY(-8px) scale(1.03);
+      opacity: 0
+    }
+
+    #openingScreen.opening .opening-content {
+      animation: openingFade .5s ease forwards
+    }
+
+    @keyframes openingFade {
+      0% {
+        transform: translateY(-10px) scale(1)
+      }
+
+      100% {
+        transform: translateY(-25px) scale(1.03)
+      }
+    }
+
+    .open-text {
+      margin-top: 28px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #9d8b80;
+      animation: softPulse 2.4s ease-in-out infinite
+    }
+
+    @keyframes softPulse {
+
+      0%,
+      100% {
+        opacity: .55
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 70px 20px;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, .8), transparent 30%), radial-gradient(circle at 80% 70%, rgba(222, 210, 194, .35), transparent 35%), #f8f5f0
+    }
+
+    .card {
+      max-width: 780px;
+      width: 100%;
+      padding: 55px 25px
+    }
+
+    .hero-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 18px
+    }
+
+    .small {
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      font-size: 11px
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(58px, 11vw, 110px);
+      font-weight: 400;
+      line-height: .85;
+      margin: 25px 0 18px
+    }
+
+    .amp {
+      font-size: .55em;
+      font-style: italic;
+      margin: 0 8px
+    }
+
+    .date {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      letter-spacing: 4px;
+      margin: 25px 0
+    }
+
+    .line {
+      width: 80px;
+      height: 1px;
+      background: #b6a596;
+      margin: 28px auto
+    }
+
+    .intro {
+      font-size: 14px;
+      letter-spacing: 2px;
+      line-height: 2
+    }
+
+    section {
+      padding: 90px 22px;
+      text-align: center
+    }
+
+    section:nth-of-type(even) {
+      background: #fffdf9
+    }
+
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 48px;
+      font-weight: 500;
+      margin: 0 0 15px
+    }
+
+    .subtitle {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 45px
+    }
+
+    .photos-section {
+      background: #fffdf9
+    }
+
+    .story-intro {
+      margin-bottom: 30px
+    }
+
+    .story-label {
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #9d8b80
+    }
+
+    .childhood-story {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 55px;
+      text-align: left
+    }
+
+    .childhood-photo {
+      width: 390px;
+      flex-shrink: 0;
+      background: #eee7df;
+      padding: 10px;
+      box-shadow: 0 15px 35px rgba(77, 64, 56, .13);
+      transform: rotate(-1.5deg)
+    }
+
+    .childhood-photo img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 4/5;
+      object-fit: cover
+    }
+
+    .childhood-copy {
+      max-width: 400px
+    }
+
+    .childhood-copy h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(38px, 5vw, 58px);
+      font-weight: 400;
+      line-height: 1.05;
+      margin: 0;
+      color: #4d4038
+    }
+
+    .grown-up-line {
+      margin: 45px auto 35px;
+      max-width: 700px;
+      padding: 0 15px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-style: italic;
+      line-height: 1.45;
+      color: #76685e;
+      text-align: center
+    }
+
+    .grown-up-line p {
+      margin: 0 0 8px
+    }
+
+    .photo-gallery {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: center
+    }
+
+    .photo-card {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      background: #eee7df;
+      box-shadow: 0 12px 30px rgba(77, 64, 56, .10);
+      opacity: 0;
+      transform: translateY(35px) scale(.96);
+      animation: photoReveal .9s ease forwards
+    }
+
+    .photo-card:nth-child(1) {
+      animation-delay: .1s
+    }
+
+    .photo-card:nth-child(2) {
+      animation-delay: .3s
+    }
+
+    .photo-card:nth-child(3) {
+      animation-delay: .5s
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 1s ease
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.05)
+    }
+
+    @keyframes photoReveal {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(.96)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+      }
+    }
+
+    .photo-caption {
+      margin: 30px auto 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-style: italic;
+      color: #76685e
+    }
+
+    .events {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap
+    }
+
+    .event {
+      width: 330px;
+      padding: 35px 25px;
+      border: 1px solid #ddd2c7;
+      background: rgba(255, 255, 255, .55)
+    }
+
+    .time {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px
+    }
+
+    .place {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      margin: 10px 0
+    }
+
+    .address {
+      font-size: 12px;
+      line-height: 1.8;
+      color: #76685e;
+      min-height: 45px
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 12px 22px;
+      border: 1px solid #9e8d7d;
+      color: #5c4e45;
+      text-decoration: none;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: background .3s ease, color .3s ease
+    }
+
+    .btn:hover {
+      background: #eee7df
+    }
+
+    .countdown {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(21px, 4vw, 30px);
+      letter-spacing: 1px;
+      white-space: nowrap;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      overflow: hidden
+    }
+
+    footer {
+      padding: 60px 20px;
+      text-align: center;
+      background: #eee7df
+    }
+
+    footer h2 {
+      font-size: 42px
+    }
+
+    .note {
+      font-size: 11px;
+      letter-spacing: 1px;
+      line-height: 1.8;
+      max-width: 600px;
+      margin: 20px auto
+    }
+
+    @media(max-width:600px) {
+      .envelope-wrapper {
+        width: 235px;
+        height: 170px
+      }
+
+      .envelope {
+        width: 235px;
+        height: 155px
+      }
+
+      .envelope-flap {
+        height: 92px
+      }
+
+      .wax-seal {
+        width: 68px;
+        height: 68px;
+        top: 43px
+      }
+
+      .wax-seal img {
+        width: 43px;
+        height: 43px
+      }
+
+      .open-text {
+        margin-top: 22px;
+        font-size: 9px;
+        letter-spacing: 4px
+      }
+
+      .hero {
+        min-height: 100svh;
+        padding: 50px 18px
+      }
+
+      .card {
+        padding: 40px 15px
+      }
+
+      h1 {
+        font-size: clamp(52px, 16vw, 80px)
+      }
+
+      .date {
+        font-size: 25px;
+        letter-spacing: 3px
+      }
+
+      .intro {
+        font-size: 11px;
+        letter-spacing: 1.5px
+      }
+
+      section {
+        padding: 70px 18px
+      }
+
+      h2 {
+        font-size: 40px
+      }
+
+      .story-intro {
+        margin-bottom: 22px
+      }
+
+      .story-label {
+        font-size: 9px;
+        letter-spacing: 4px
+      }
+
+      .childhood-story {
+        flex-direction: column;
+        gap: 25px;
+        margin-bottom: 30px;
+        text-align: center
+      }
+
+      .childhood-photo {
+        width: min(88vw, 350px);
+        padding: 8px;
+        transform: rotate(-1deg)
+      }
+
+      .childhood-copy {
+        max-width: 100%;
+        padding: 0 5px
+      }
+
+      .childhood-copy h3 {
+        font-size: 37px;
+        line-height: 1.05
+      }
+
+      .grown-up-line {
+        margin: 35px auto 28px;
+        padding: 0 15px;
+        font-size: 17px;
+        line-height: 1.35
+      }
+
+      .grown-up-line p {
+        margin-bottom: 5px
+      }
+
+      .photo-gallery {
+        gap: 8px;
+        max-width: 100%
+      }
+
+      .photo-card {
+        aspect-ratio: 3/4;
+        box-shadow: 0 7px 18px rgba(77, 64, 56, .10)
+      }
+
+      .photo-caption {
+        font-size: 21px;
+        line-height: 1.35;
+        padding: 0 10px
+      }
+
+      .event {
+        width: 100%
+      }
+
+      .countdown {
+        font-size: 18px;
+        letter-spacing: 0;
+        gap: 2px;
+        white-space: nowrap
+      }
+
+      footer h2 {
+        font-size: 34px
+      }
+    }
+
+    @media(max-width:360px) {
+      .countdown {
+        font-size: 15px;
+        gap: 1px
+      }
+
+      .photo-gallery {
+        gap: 5px
+      }
+
+      .envelope-wrapper {
+        transform: scale(.92)
+      }
+
+      .childhood-copy h3 {
+        font-size: 34px
+      }
+
+      .grown-up-line {
+        font-size: 16px;
+        padding: 0 10px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <audio id="weddingMusic" preload="auto" playsinline>
+    <source src="wedding_song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="openingScreen">
+    <div class="opening-content">
+      <div class="envelope-wrapper">
+        <div class="envelope">
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">
+            <img src="wedding_logo.png" alt="SA">
+          </div>
+        </div>
+      </div>
+      <div class="open-text">Tap to open</div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="card">
+      <img src="wedding_logo.png" class="hero-logo" alt="SA">
+      <div class="small">Together with their families</div>
+      <h1>Abanoub <span class="amp">&amp;</span> Sandra</h1>
+      <div class="line"></div>
+      <div class="date">29 · 08 · 2026</div>
+      <p class="intro">JOYFULLY INVITE YOU TO CELEBRATE<br>THE BEGINNING OF THEIR FOREVER</p>
+    </div>
+  </section>
+
+  <section class="photos-section">
+
+    <div class="story-intro"></div>
+
+    <div class="childhood-story">
+      <div class="childhood-photo">
+        <img src="childhood.jpeg" alt="Abanoub and Sandra as children">
+      </div>
+      <div class="childhood-copy">
+        <h3>These two kids...<br>are getting married.</h3>
+      </div>
+    </div>
+
+    <div class="grown-up-line">
+      <p>Somehow, they grew up and found each other.</p>
+      And somehow, those two kids became these two people.
+    </div>
+
+    <div class="photo-gallery">
+      <div class="photo-card">
+        <img src="photo1.jpeg" alt="Abanoub and Sandra">
+      </div>
+      <div class="photo-card">
+        <img src="photo2.jpeg" alt="Abanoub and Sandra">
+      </div>
+      <div class="photo-card">
+        <img src="photo3.jpeg" alt="Abanoub and Sandra">
+      </div>
+    </div>
+
+    <p class="photo-caption">And now, they're inviting you to their wedding.</p>
+
+  </section>
+
+  <section>
+    <h2>Our Wedding Day</h2>
+    <div class="subtitle">Saturday · 29 August 2026</div>
+
+    <div class="events">
+
+      <div class="event">
+        <div class="time">6:30 PM</div>
+        <div class="place">Wedding Ceremony</div>
+        <div class="address">St. Mary Church, Maraashly<br>Zamalek, Cairo</div>
+        <a class="btn" target="_blank" rel="noopener noreferrer"
+          href="https://maps.app.goo.gl/3K4YiD81AEA7aZye7?g_st=iw">View Location</a>
+      </div>
+
+      <div class="event">
+        <div class="time">8:00 PM</div>
+        <div class="place">Wedding Celebration</div>
+        <div class="address">Police Officers Club<br>Al Borg, Zamalek, Cairo</div>
+        <a class="btn" target="_blank" rel="noopener noreferrer" href="https://maps.app.goo.gl/gF9mvnfZWHD5pfDc8">View
+          Location</a>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Counting Down</h2>
+    <div class="subtitle">Until we say “I do”</div>
+    <div id="countdown" class="countdown">0 Days · 0 Hours · 0 Minutes · 0 Seconds</div>
+  </section>
+
+  <footer>
+    <h2>We can't wait to celebrate with you</h2>
+    <div class="line"></div>
+    <p class="note">Abanoub &amp; Sandra · 29 August 2026<br>With love, laughter, and happily ever after.</p>
+  </footer>
+
+  <script>
+    const openingScreen = document.getElementById("openingScreen");
+    const music = document.getElementById("weddingMusic");
+    let opened = false;
+
+    function openInvitation() {
+      if (opened) return;
+      opened = true;
+      music.volume = .75;
+      const playPromise = music.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(function (error) {
+          console.log("Music could not autoplay:", error);
+        });
+      }
+      openingScreen.classList.add("opening");
+      setTimeout(function () {
+        openingScreen.classList.add("opened");
+        document.body.style.overflow = "auto";
+      }, 500);
+    }
+
+    openingScreen.addEventListener("click", openInvitation);
+    openingScreen.addEventListener("touchend", function (event) {
+      event.preventDefault();
+      openInvitation();
+    }, { passive: false });
+
+    const countdown = document.getElementById("countdown");
+    const weddingDate = new Date("2026-08-29T18:30:00+03:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = weddingDate - now;
+
+      if (distance <= 0) {
+        countdown.textContent = "Today is the day ♡";
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      countdown.textContent = `${days} Days · ${hours} Hours · ${minutes} Minutes · ${seconds} Seconds`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+
+</body>
+
+</html>
